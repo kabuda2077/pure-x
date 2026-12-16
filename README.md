@@ -10,7 +10,8 @@ Clean widescreen & sidebar customizer built natively for the **new X (Twitter) 2
 
 Requires [Tampermonkey](https://www.tampermonkey.net/) or [Violentmonkey](https://violentmonkey.github.io/).
 
-- **GitHub Raw (One-Click Install)**: [Install `pure-x.user.js`](https://raw.githubusercontent.com/kabuda2077/pure-x/main/pure-x.user.js)
+- **Greasy Fork (Recommended / 推荐)**: [Install from Greasy Fork](https://greasyfork.org/zh-CN/scripts/611177-purex-clean-widescreen-sidebar-customizer-for-new-x-twitter)
+- **GitHub Raw**: [Install `pure-x.user.js`](https://raw.githubusercontent.com/kabuda2077/pure-x/main/pure-x.user.js)
 
 ---
 
