@@ -3,7 +3,7 @@
 // @name:zh-CN   PureX - 新版 X/Twitter 纯净宽屏与侧边栏定制
 // @name:zh-TW   PureX - 新版 X/Twitter 純淨寬螢幕與側邊欄客製化
 // @namespace    https://github.com/kabuda2077/pure-x
-// @version      0.1.0
+// @version      0.1.1
 // @description  Lightweight pure-CSS layout enhancer for the new X (2026 Tailwind/Grid UI). Hide right sidebar, customize left navigation & floating buttons, and widen timeline smoothly with live preview.
 // @description:zh-CN 专为新版 X（2026 新架构）打造的轻量纯净宽屏脚本：隐藏右侧栏、定制左侧导航与右下角悬浮球，基于原生 CSS 变量无损加宽内容区，实时预览免刷新。
 // @description:zh-TW 專為新版 X（2026 新架構）打造的輕量純淨寬螢幕腳本：隱藏右側欄、客製化左側導覽與右下角懸浮球，基於原生 CSS 變數無損加寬內容區，即時預覽免重整。
@@ -524,9 +524,9 @@
             btn.innerHTML = `
                 <span class="px-nav-pill">
                     <span class="px-nav-icon">
-                        <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="3" y="4" width="18" height="16" rx="2"/>
-                            <line x1="9" y1="4" x2="9" y2="20"/>
+                        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2.5" y="3" width="19" height="18" rx="3.2"/>
+                            <line x1="9" y1="3" x2="9" y2="21"/>
                         </svg>
                     </span>
                     <span class="px-nav-label">${L.navLabel}</span>
