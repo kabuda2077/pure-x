@@ -3,10 +3,10 @@
 // @name:zh-CN   PureX - 新版 X/Twitter 纯净宽屏与侧边栏定制
 // @name:zh-TW   PureX - 新版 X/Twitter 純淨寬螢幕與側邊欄客製化
 // @namespace    https://github.com/kabuda2077/pure-x
-// @version      0.1.1
-// @description  Lightweight pure-CSS layout enhancer for the new X (2026 Tailwind/Grid UI). Hide right sidebar, customize left navigation & floating buttons, and widen timeline smoothly with live preview.
-// @description:zh-CN 专为新版 X（2026 新架构）打造的轻量纯净宽屏脚本：隐藏右侧栏、定制左侧导航与右下角悬浮球，基于原生 CSS 变量无损加宽内容区，实时预览免刷新。
-// @description:zh-TW 專為新版 X（2026 新架構）打造的輕量純淨寬螢幕腳本：隱藏右側欄、客製化左側導覽與右下角懸浮球，基於原生 CSS 變數無損加寬內容區，即時預覽免重整。
+// @version      0.2.0
+// @description  Lightweight pure-CSS layout enhancer for the new X (2026 Tailwind/Grid UI). Hide right sidebar, collapse left rail in one click, customize nav items & floating buttons, pause/resume anytime, and widen timeline smoothly.
+// @description:zh-CN 专为新版 X（2026 新架构）打造的轻量纯净宽屏脚本：隐藏右侧栏、一键折叠左侧栏、定制导航项与悬浮球、一键暂停恢复，基于原生 CSS 变量无损加宽内容区，实时生效免刷新。
+// @description:zh-TW 專為新版 X（2026 新架構）打造的輕量純淨寬螢幕腳本：隱藏右側欄、一鍵收合左側欄、客製化導覽項與懸浮球、一鍵暫停恢復，基於原生 CSS 變數無損加寬內容區，即時生效免重整。
 // @author       kabuda2077
 // @license      MIT
 // @homepageURL  https://github.com/kabuda2077/pure-x
@@ -15,7 +15,7 @@
 // @match        https://twitter.com/*
 // @match        https://mobile.x.com/*
 // @match        https://mobile.twitter.com/*
-// @icon         https://www.google.com/s2/favicons?sz=64&domain=x.com
+// @icon         https://abs.twimg.com/favicons/twitter.3.ico
 // @run-at       document-start
 // @grant        GM_getValue
 // @grant        GM_setValue
@@ -37,18 +37,21 @@
             menuCmd: 'PureX 布局设置 (Alt+X)',
             navLabel: '纯净布局',
             navTitle: 'PureX 布局设置 (Alt+X)',
+            railCollapseLabel: '收起侧栏',
+            railExpandLabel: '展开侧栏',
+            railCollapseTitle: '收起左侧栏',
+            railExpandTitle: '展开左侧栏',
             panelTitle: 'PureX 布局',
-            liveTag: '实时生效',
-            closeAria: '关闭',
+            pausedTag: '已暂停',
+            masterToggleAria: '启用或暂停 PureX',
             secCanvas: '画布与右侧栏',
             contentWidth: '内容区宽度',
             hideRightColumn: '隐藏整个右侧栏',
             hideFloatGrok: '隐藏右下角 Grok 悬浮球',
             hideFloatChat: '隐藏右下角聊天悬浮球',
-            secLeftRail: '左侧栏形态',
-            compactLeftRail: '左侧栏精简为仅图标',
-            hideLeftPostBtn: '隐藏「帖子」发布按钮',
-            secLeftNav: '隐藏左侧导航项',
+            hideLeftPostBtn: '「帖子」发布按钮',
+            secLeftNav: '左侧导航项',
+            hiddenCount: (n) => (n ? `已隐藏 ${n} 项` : '全部显示'),
             reset: '恢复默认',
             done: '完成',
             nav: {
@@ -72,18 +75,21 @@
             menuCmd: 'PureX Layout Settings (Alt+X)',
             navLabel: 'PureX',
             navTitle: 'PureX Layout Settings (Alt+X)',
+            railCollapseLabel: 'Collapse',
+            railExpandLabel: 'Expand',
+            railCollapseTitle: 'Collapse sidebar',
+            railExpandTitle: 'Expand sidebar',
             panelTitle: 'PureX Layout',
-            liveTag: 'Live',
-            closeAria: 'Close',
+            pausedTag: 'Paused',
+            masterToggleAria: 'Enable or pause PureX',
             secCanvas: 'Canvas & Right Sidebar',
             contentWidth: 'Content Width',
             hideRightColumn: 'Hide Right Sidebar',
             hideFloatGrok: 'Hide Floating Grok Button',
             hideFloatChat: 'Hide Floating Chat Button',
-            secLeftRail: 'Left Sidebar Mode',
-            compactLeftRail: 'Compact Icon-Only Rail',
-            hideLeftPostBtn: 'Hide Post Button',
-            secLeftNav: 'Hide Left Navigation Items',
+            hideLeftPostBtn: 'Post Button',
+            secLeftNav: 'Left Navigation',
+            hiddenCount: (n) => (n ? `${n} hidden` : 'All shown'),
             reset: 'Reset',
             done: 'Done',
             nav: {
@@ -95,7 +101,7 @@
                 hideLeftCalls: 'Calls',
                 hideLeftGrok: 'Grok',
                 hideLeftMoney: 'Money',
-                hideLeftHistory: 'History / Bookmarks',
+                hideLeftHistory: 'History',
                 hideLeftCreator: 'Creator Studio',
                 hideLeftArticles: 'Articles',
                 hideLeftPremium: 'Premium',
@@ -126,11 +132,12 @@
         { key: 'hideLeftCreator', defaultVal: true, selector: 'a[href^="/i/jf/creators"], a[href*="/creator"]' },
         { key: 'hideLeftArticles', defaultVal: true, selector: 'a[href="/compose/articles"]' },
         { key: 'hideLeftPremium', defaultVal: true, selector: 'a[href="/i/premium_sign_up"], [data-testid="premium-signup-tab"]' },
-        { key: 'hideLeftProfile', defaultVal: false, selector: 'a[aria-label="个人资料"], a[aria-label="Profile"], a[aria-label="個人資料"]' },
+        { key: 'hideLeftProfile', defaultVal: false, selector: 'a[aria-label="个人资料"], a[aria-label="Profile"], a[aria-label="個人資料"], a[aria-label="プロフィール"]' },
         { key: 'hideLeftMore', defaultVal: false, selector: '> button:not(#purex-nav-btn)' }
     ];
 
     const DEFAULTS = {
+        enabled: true,
         hideRightColumn: true,
         hideFloatGrok: true,
         hideFloatChat: true,
@@ -143,6 +150,7 @@
     }
 
     const STORAGE_KEY = 'purex_mvp_config_v1';
+    const clampWidth = (v) => Math.min(1200, Math.max(600, Number(v) || DEFAULTS.mainWidth));
 
     const Store = {
         state: { ...DEFAULTS },
@@ -156,6 +164,7 @@
             } catch {
                 this.state = { ...DEFAULTS };
             }
+            this.state.mainWidth = clampWidth(this.state.mainWidth);
         },
 
         save() {
@@ -179,7 +188,8 @@
 
         buildCss() {
             const s = Store.state;
-            const width = Math.min(1200, Math.max(600, Number(s.mainWidth) || 820));
+            if (!s.enabled) return '';
+            const width = clampWidth(s.mainWidth);
             const rules = [];
 
             // 1. 仅在含 <main> 且同级存在 <aside> 的页面生效，不误伤全屏聊天或 Grok 页
@@ -211,11 +221,11 @@
                 `);
             }
 
-            // 2. 左侧栏收起为紧凑图标模式（复用 X 原生 CSS 变量）
+            // 2. 左侧栏收起为紧凑图标模式（复用 X 原生 --x-sidebar-open 带 200ms 平滑过渡）
             if (s.compactLeftRail) {
                 rules.push(`
-                    div:has(> div > div > main) {
-                        --x-sidebar-wide: 0 !important;
+                    div:has(> div > a[aria-label="X"]) {
+                        --x-sidebar-open: 0 !important;
                     }
                 `);
             }
@@ -250,8 +260,11 @@
             if (s.hideFloatChat) {
                 rules.push(`
                     div.pointer-events-none.fixed > div:has(> div[role="region"][aria-label="聊天"]),
+                    div.pointer-events-none.fixed > div:has(> div[role="region"][aria-label="聊天室"]),
+                    div.pointer-events-none.fixed > div:has(> div[role="region"][aria-label="訊息"]),
                     div.pointer-events-none.fixed > div:has(> div[role="region"][aria-label="Chat"]),
-                    div.pointer-events-none.fixed > div:has(> div[role="region"][aria-label="Messages"]) {
+                    div.pointer-events-none.fixed > div:has(> div[role="region"][aria-label="Messages"]),
+                    div.pointer-events-none.fixed > div:has(> div[role="region"][aria-label="チャット"]) {
                         display: none !important;
                     }
                 `);
@@ -270,7 +283,10 @@
             } else if (document.head && this.styleEl.parentElement !== document.head) {
                 document.head.appendChild(this.styleEl);
             }
-            this.styleEl.textContent = this.buildCss();
+            const css = this.buildCss();
+            if (this.styleEl.textContent !== css) {
+                this.styleEl.textContent = css;
+            }
         }
     };
 
@@ -280,7 +296,10 @@
     const UI = {
         uiStyleId: 'purex-ui-style',
         panelId: 'purex-settings-modal',
+        toolsWrapId: 'purex-bottom-tools',
         navBtnId: 'purex-nav-btn',
+        railToggleId: 'purex-rail-toggle',
+        activeClose: null,
 
         getTheme() {
             const bg = document.body ? getComputedStyle(document.body).backgroundColor : 'rgb(255, 255, 255)';
@@ -290,31 +309,67 @@
                 if (r < 15 && g < 15 && b < 15) {
                     return {
                         bg: '#000000',
-                        surface: '#16181c',
+                        bgHover: 'rgba(231, 233, 234, 0.04)',
+                        pillHover: 'rgba(231, 233, 234, 0.1)',
                         text: '#e7e9ea',
                         muted: '#71767b',
                         border: '#2f3336',
-                        trackOff: '#3e4144'
+                        trackOff: '#3e4144',
+                        rangeTrack: '#2f3336',
+                        shadow: 'rgba(255, 255, 255, 0.2) 0px 0px 15px, rgba(255, 255, 255, 0.15) 0px 0px 3px 1px',
+                        accent: '#eff3f4',
+                        accentHover: '#d7dbdc',
+                        accentFg: '#0f1419',
+                        accentHalo: 'rgba(239, 243, 244, 0.16)',
+                        chipBg: 'transparent',
+                        chipBorder: '#2f3336',
+                        chipHover: 'rgba(231, 233, 234, 0.06)',
+                        chipHiddenBg: '#16181c',
+                        chipHiddenFg: '#71767b'
                     };
                 }
                 if (r < 60 && g < 60 && b < 80) {
                     return {
                         bg: '#15202b',
-                        surface: '#1e2732',
+                        bgHover: 'rgba(247, 249, 249, 0.04)',
+                        pillHover: 'rgba(247, 249, 249, 0.1)',
                         text: '#f7f9f9',
                         muted: '#8b98a5',
                         border: '#38444d',
-                        trackOff: '#3d5466'
+                        trackOff: '#3d5466',
+                        rangeTrack: '#38444d',
+                        shadow: 'rgba(136, 153, 166, 0.2) 0px 0px 15px, rgba(136, 153, 166, 0.15) 0px 0px 3px 1px',
+                        accent: '#eff3f4',
+                        accentHover: '#d7dbdc',
+                        accentFg: '#0f1419',
+                        accentHalo: 'rgba(239, 243, 244, 0.16)',
+                        chipBg: 'transparent',
+                        chipBorder: '#38444d',
+                        chipHover: 'rgba(247, 249, 249, 0.06)',
+                        chipHiddenBg: '#1e2732',
+                        chipHiddenFg: '#8b98a5'
                     };
                 }
             }
             return {
                 bg: '#ffffff',
-                surface: '#f7f9f9',
+                bgHover: 'rgba(15, 20, 25, 0.035)',
+                pillHover: 'rgba(15, 20, 25, 0.08)',
                 text: '#0f1419',
                 muted: '#536471',
                 border: '#eff3f4',
-                trackOff: '#cfd9de'
+                trackOff: '#cfd9de',
+                rangeTrack: '#e1e8ed',
+                shadow: 'rgba(101, 119, 134, 0.2) 0px 0px 15px, rgba(101, 119, 134, 0.15) 0px 0px 3px 1px',
+                accent: '#0f1419',
+                accentHover: '#272c30',
+                accentFg: '#ffffff',
+                accentHalo: 'rgba(15, 20, 25, 0.12)',
+                chipBg: '#ffffff',
+                chipBorder: '#cfd9de',
+                chipHover: 'rgba(15, 20, 25, 0.05)',
+                chipHiddenBg: '#eff3f4',
+                chipHiddenFg: '#536471'
             };
         },
 
@@ -324,39 +379,51 @@
             const style = document.createElement('style');
             style.id = this.uiStyleId;
             style.textContent = `
-                #${this.navBtnId} {
+                #${this.toolsWrapId} {
+                    display: flex;
+                    flex-direction: column;
+                    flex-shrink: 0;
+                    padding: 4px 12px 2px;
+                    width: 100%;
+                    box-sizing: border-box;
+                }
+                .px-tool-btn {
                     display: flex;
                     align-items: center;
-                    height: 48px;
+                    height: 40px;
                     width: calc(48px + (100% - 48px) * var(--x-sidebar-expanded, 1));
                     padding: 0;
                     border: none;
                     background: transparent;
-                    color: inherit;
+                    color: var(--px-tool-fg, #536471);
                     cursor: pointer;
                     font-family: inherit;
-                    font-size: 15px;
-                    font-weight: 400;
                     line-height: 20px;
                     box-sizing: border-box;
+                    transition: color 0.12s ease, opacity 0.16s ease;
+                    outline: none;
                 }
-                #${this.navBtnId} .px-nav-pill {
+                .px-tool-btn:hover,
+                .px-tool-btn:focus-visible {
+                    color: var(--px-tool-fg-hover, #0f1419);
+                }
+                .px-tool-btn .px-nav-pill {
                     display: inline-flex;
                     align-items: center;
                     height: 100%;
                     width: fit-content;
                     max-width: 100%;
                     min-width: 0;
-                    padding: 10px;
+                    padding: 6px 10px;
                     border-radius: 9999px;
                     transition: background-color 0.1s ease;
                     box-sizing: border-box;
                 }
-                #${this.navBtnId}:hover .px-nav-pill,
-                #${this.navBtnId}:focus-visible .px-nav-pill {
+                .px-tool-btn:hover .px-nav-pill,
+                .px-tool-btn:focus-visible .px-nav-pill {
                     background: var(--color-btn-ghost-hover, rgba(128, 128, 128, 0.12));
                 }
-                #${this.navBtnId} .px-nav-icon {
+                .px-tool-btn .px-nav-icon {
                     width: 28px;
                     height: 28px;
                     flex-shrink: 0;
@@ -364,17 +431,33 @@
                     align-items: center;
                     justify-content: center;
                 }
-                #${this.navBtnId} .px-nav-label {
+                .px-tool-btn .px-nav-label {
                     padding-inline-start: calc(20px * var(--x-sidebar-expanded, 1));
                     padding-inline-end: calc(12px * var(--x-sidebar-expanded, 1));
                     max-width: calc(200px * var(--x-sidebar-expanded, 1));
                     opacity: var(--x-sidebar-expanded, 1);
-                    font-size: 17px;
+                    font-size: 15px;
                     font-weight: 500;
                     line-height: 20px;
                     overflow: hidden;
                     text-overflow: ellipsis;
                     white-space: nowrap;
+                }
+                #${this.railToggleId}[data-disabled="true"] {
+                    display: none !important;
+                }
+                #${this.navBtnId}[data-disabled="true"] {
+                    opacity: 0.45;
+                }
+                #${this.navBtnId}[data-disabled="true"]:hover {
+                    opacity: 0.85;
+                }
+                .px-body[data-disabled="true"] {
+                    opacity: 0.42;
+                    pointer-events: none;
+                }
+                @media (max-width: 1279px) {
+                    #${this.railToggleId} { display: none !important; }
                 }
 
                 #${this.panelId} {
@@ -386,64 +469,206 @@
                     align-items: center;
                     justify-content: center;
                     padding: 16px;
-                    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+                    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+                    -webkit-font-smoothing: antialiased;
+                }
+                #${this.panelId}, #${this.panelId} * {
+                    box-sizing: border-box;
                 }
                 .px-card {
-                    width: 460px;
+                    width: 400px;
                     max-width: 100%;
                     max-height: 90vh;
                     display: flex;
                     flex-direction: column;
                     border-radius: 16px;
-                    box-shadow: 0 12px 44px rgba(0, 0, 0, 0.22), 0 2px 10px rgba(0, 0, 0, 0.08);
+                    background: var(--px-bg);
+                    color: var(--px-text);
+                    box-shadow: var(--px-shadow);
                     overflow: hidden;
                 }
                 .px-header {
+                    padding: 18px 20px 14px;
                     display: flex;
                     align-items: center;
                     justify-content: space-between;
-                    padding: 14px 20px;
+                    border-bottom: 1px solid var(--px-border);
+                    flex-shrink: 0;
+                }
+                .px-title-group {
+                    display: flex;
+                    align-items: baseline;
+                    gap: 8px;
+                }
+                .px-title {
+                    font-size: 18px;
+                    font-weight: 700;
+                    letter-spacing: -0.02em;
+                    line-height: 22px;
+                }
+                .px-status {
+                    font-size: 12px;
+                    font-weight: 400;
+                    color: var(--px-muted);
                 }
                 .px-body {
-                    padding: 12px 20px 16px;
-                    overflow-y: auto;
                     display: flex;
                     flex-direction: column;
-                    gap: 12px;
+                    overflow-y: auto;
+                    transition: opacity 0.16s ease;
                 }
-                .px-section-title {
-                    font-size: 12px;
+                .px-section {
+                    padding: 14px 0 6px;
+                    border-bottom: 1px solid var(--px-border);
+                }
+                .px-section:last-child {
+                    border-bottom: none;
+                    padding-bottom: 16px;
+                }
+                .px-sec-head {
+                    display: flex;
+                    align-items: baseline;
+                    justify-content: space-between;
+                    padding: 0 20px 6px;
+                }
+                .px-sec-title {
+                    font-size: 14px;
                     font-weight: 700;
-                    letter-spacing: 0.3px;
-                    margin: 0 0 6px 2px;
+                    color: var(--px-text);
+                    letter-spacing: -0.01em;
                 }
-                .px-group {
-                    border-radius: 12px;
-                    overflow: hidden;
+                .px-sec-meta {
+                    font-size: 12px;
+                    font-weight: 400;
+                    color: var(--px-muted);
+                    font-variant-numeric: tabular-nums;
+                }
+                .px-slider-block {
+                    padding: 6px 20px 14px;
+                }
+                .px-slider-top {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    margin-bottom: 10px;
+                }
+                .px-row-label {
+                    font-size: 14px;
+                    font-weight: 400;
+                    color: var(--px-text);
+                    line-height: 20px;
+                }
+                .px-width-val {
+                    font-size: 14px;
+                    font-weight: 700;
+                    color: var(--px-text);
+                    font-variant-numeric: tabular-nums;
+                }
+                .px-range-shell {
+                    position: relative;
+                    height: 24px;
+                    display: flex;
+                    align-items: center;
+                }
+                .px-range-track {
+                    position: absolute;
+                    left: 0;
+                    right: 0;
+                    top: 50%;
+                    transform: translateY(-50%);
+                    height: 6px;
+                    border-radius: 9999px;
+                    background: var(--px-range-track);
+                    pointer-events: none;
+                    z-index: 0;
+                }
+                .px-range {
+                    position: relative;
+                    z-index: 2;
+                    -webkit-appearance: none;
+                    appearance: none;
+                    width: 100%;
+                    height: 24px;
+                    outline: none;
+                    cursor: pointer;
+                    margin: 0;
+                    padding: 0;
+                    background: transparent;
+                    border: none;
+                }
+                .px-range::-webkit-slider-runnable-track {
+                    height: 6px;
+                    background: transparent;
+                }
+                .px-range::-webkit-slider-thumb {
+                    -webkit-appearance: none;
+                    appearance: none;
+                    width: 20px;
+                    height: 20px;
+                    margin-top: -7px;
+                    border-radius: 50%;
+                    background: var(--px-bg);
+                    border: 2.5px solid var(--px-accent);
+                    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+                    transition: transform 0.12s ease, box-shadow 0.14s ease;
+                }
+                .px-range:hover::-webkit-slider-thumb {
+                    transform: scale(1.06);
+                    box-shadow: 0 0 0 6px var(--px-accent-halo), 0 1px 4px rgba(0, 0, 0, 0.2);
+                }
+                .px-range:active::-webkit-slider-thumb {
+                    transform: scale(1.1);
+                    box-shadow: 0 0 0 8px var(--px-accent-halo), 0 1px 4px rgba(0, 0, 0, 0.22);
+                }
+                .px-range::-moz-range-track {
+                    height: 6px;
+                    background: transparent;
+                    border: none;
+                }
+                .px-range::-moz-range-thumb {
+                    width: 20px;
+                    height: 20px;
+                    border-radius: 50%;
+                    background: var(--px-bg);
+                    border: 2.5px solid var(--px-accent);
+                    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+                    box-sizing: border-box;
+                }
+                .px-range-ticks {
+                    display: flex;
+                    justify-content: space-between;
+                    margin-top: 3px;
+                    font-size: 12px;
+                    font-weight: 400;
+                    line-height: 16px;
+                    color: var(--px-muted);
+                    font-variant-numeric: tabular-nums;
+                }
+                .px-range-ticks span {
+                    cursor: pointer;
+                    transition: color 0.12s ease;
+                }
+                .px-range-ticks span:hover {
+                    color: var(--px-text);
                 }
                 .px-row {
                     display: flex;
                     align-items: center;
                     justify-content: space-between;
-                    padding: 9px 14px;
-                    font-size: 14px;
+                    padding: 10px 20px;
                     cursor: pointer;
                     user-select: none;
+                    transition: background-color 0.1s ease;
                 }
-                .px-grid-nav {
-                    display: grid;
-                    grid-template-columns: 1fr 1fr;
-                    gap: 1px;
-                }
-                .px-grid-nav .px-row {
-                    padding: 8px 12px;
-                    font-size: 13px;
+                .px-row:hover {
+                    background: var(--px-bg-hover);
                 }
                 .px-switch {
                     position: relative;
                     width: 38px;
                     height: 22px;
                     flex-shrink: 0;
+                    cursor: pointer;
                 }
                 .px-switch input {
                     opacity: 0;
@@ -455,7 +680,8 @@
                     position: absolute;
                     inset: 0;
                     border-radius: 9999px;
-                    transition: background-color 0.18s ease;
+                    background: var(--px-track-off);
+                    transition: background-color 0.16s ease;
                 }
                 .px-slider::before {
                     content: "";
@@ -466,80 +692,277 @@
                     top: 2px;
                     border-radius: 50%;
                     background: #ffffff;
-                    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-                    transition: transform 0.18s ease;
+                    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+                    transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.16s ease;
                 }
                 .px-switch input:checked + .px-slider {
-                    background: #1d9bf0 !important;
+                    background: var(--px-accent);
                 }
                 .px-switch input:checked + .px-slider::before {
                     transform: translateX(16px);
+                    background: var(--px-accent-fg);
                 }
-                .px-range-wrap {
-                    padding: 12px 14px;
+                .px-chips {
                     display: flex;
-                    flex-direction: column;
-                    gap: 8px;
+                    flex-wrap: wrap;
+                    row-gap: 8px;
+                    column-gap: 7px;
+                    padding: 6px 20px 2px;
                 }
-                .px-range-head {
-                    display: flex;
+                .px-chip {
+                    display: inline-flex;
                     align-items: center;
-                    justify-content: space-between;
-                    font-size: 14px;
-                }
-                .px-range {
-                    width: 100%;
-                    accent-color: #1d9bf0;
+                    gap: 4px;
+                    height: 32px;
+                    max-width: 100%;
+                    padding: 0 11.5px;
+                    border-radius: 9999px;
+                    border: 1px solid var(--px-chip-border);
+                    background: var(--px-chip-bg);
+                    color: var(--px-text);
+                    font-family: inherit;
+                    font-size: 13px;
+                    font-weight: 600;
+                    line-height: normal;
                     cursor: pointer;
+                    user-select: none;
+                    white-space: nowrap;
+                    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+                }
+                .px-chip:hover {
+                    background: var(--px-chip-hover);
+                }
+                .px-chip svg {
+                    width: 12px;
+                    height: 12px;
+                    flex-shrink: 0;
+                    overflow: visible;
+                    display: block;
+                }
+                .px-chip[data-hidden="true"] {
+                    background: var(--px-chip-hidden-bg);
+                    border-color: transparent;
+                    color: var(--px-chip-hidden-fg);
+                }
+                .px-chip[data-hidden="true"] .px-chip-text {
+                    text-decoration: line-through;
+                    text-decoration-thickness: 1.2px;
+                }
+                .px-chip[data-hidden="false"] .px-icon-hidden,
+                .px-chip[data-hidden="true"] .px-icon-shown {
+                    display: none;
                 }
                 .px-footer {
                     display: flex;
                     align-items: center;
                     justify-content: space-between;
-                    padding: 12px 20px;
+                    padding: 12px 20px 16px;
+                    border-top: 1px solid var(--px-border);
                 }
-                .px-btn {
+                .px-btn-ghost {
                     border: none;
+                    background: transparent;
+                    color: var(--px-muted);
+                    font-family: inherit;
+                    font-size: 14px;
+                    font-weight: 400;
+                    height: 34px;
+                    padding: 0 12px;
+                    margin-left: -12px;
                     border-radius: 9999px;
-                    padding: 8px 18px;
-                    font-size: 13px;
-                    font-weight: 700;
                     cursor: pointer;
+                    transition: background-color 0.12s ease, color 0.12s ease;
+                }
+                .px-btn-ghost:hover {
+                    background: var(--px-pill-hover);
+                    color: var(--px-text);
+                }
+                .px-btn-primary {
+                    border: none;
+                    background: var(--px-accent);
+                    color: var(--px-accent-fg);
+                    font-family: inherit;
+                    font-size: 14px;
+                    font-weight: 700;
+                    height: 36px;
+                    padding: 0 20px;
+                    border-radius: 9999px;
+                    cursor: pointer;
+                    transition: background-color 0.12s ease;
+                }
+                .px-btn-primary:hover {
+                    background: var(--px-accent-hover);
                 }
             `;
             target.appendChild(style);
         },
 
-        mountNavButton() {
-            const nav = document.querySelector('nav:has(a[href="/home"])');
-            if (!nav || document.getElementById(this.navBtnId)) return;
+        syncRailToggleState() {
+            const wrap = document.getElementById(this.toolsWrapId);
+            const btn = document.getElementById(this.railToggleId);
+            if (!wrap || !btn) return;
+            const L = getLocale();
+            const t = this.getTheme();
+            const isCompact = Boolean(Store.state.compactLeftRail);
+            wrap.style.setProperty('--px-tool-fg', t.muted);
+            wrap.style.setProperty('--px-tool-fg-hover', t.text);
+            btn.dataset.compact = String(isCompact);
+            if (Store.state.enabled) {
+                delete btn.dataset.disabled;
+            } else {
+                btn.dataset.disabled = 'true';
+            }
+            const labelEl = btn.querySelector('.px-nav-label');
+            if (labelEl) labelEl.textContent = isCompact ? L.railExpandLabel : L.railCollapseLabel;
+            const tip = isCompact ? L.railExpandTitle : L.railCollapseTitle;
+            btn.title = tip;
+            btn.setAttribute('aria-label', tip);
+        },
+
+        applyModalTheme(modal) {
+            if (!modal) return;
+            const t = this.getTheme();
+            modal.style.cssText = [
+                `--px-bg:${t.bg}`,
+                `--px-bg-hover:${t.bgHover}`,
+                `--px-pill-hover:${t.pillHover}`,
+                `--px-text:${t.text}`,
+                `--px-muted:${t.muted}`,
+                `--px-border:${t.border}`,
+                `--px-track-off:${t.trackOff}`,
+                `--px-range-track:${t.rangeTrack}`,
+                `--px-shadow:${t.shadow}`,
+                `--px-accent:${t.accent}`,
+                `--px-accent-hover:${t.accentHover}`,
+                `--px-accent-fg:${t.accentFg}`,
+                `--px-accent-halo:${t.accentHalo}`,
+                `--px-chip-bg:${t.chipBg}`,
+                `--px-chip-border:${t.chipBorder}`,
+                `--px-chip-hover:${t.chipHover}`,
+                `--px-chip-hidden-bg:${t.chipHiddenBg}`,
+                `--px-chip-hidden-fg:${t.chipHiddenFg}`
+            ].join(';');
+        },
+
+        syncTheme() {
+            this.syncRailToggleState();
+            this.applyModalTheme(document.getElementById(this.panelId));
+        },
+
+        syncEnabledState() {
+            this.syncRailToggleState();
+            const L = getLocale();
+            const navBtn = document.getElementById(this.navBtnId);
+            if (navBtn) {
+                const labelEl = navBtn.querySelector('.px-nav-label');
+                if (labelEl) labelEl.textContent = L.navLabel;
+                navBtn.title = L.navTitle;
+                navBtn.setAttribute('aria-label', L.navTitle);
+                if (Store.state.enabled) {
+                    delete navBtn.dataset.disabled;
+                } else {
+                    navBtn.dataset.disabled = 'true';
+                }
+            }
+            const modal = document.getElementById(this.panelId);
+            if (modal) {
+                const statusEl = modal.querySelector('#px-status-tag');
+                if (statusEl) statusEl.textContent = Store.state.enabled ? '' : L.pausedTag;
+                const bodyEl = modal.querySelector('.px-body');
+                if (bodyEl) {
+                    if (Store.state.enabled) delete bodyEl.dataset.disabled;
+                    else bodyEl.dataset.disabled = 'true';
+                }
+            }
+        },
+
+        mountBottomTools() {
+            const logoLink = document.querySelector('a[aria-label="X"][href="/home"]');
+            const stickySidebar = logoLink?.parentElement?.parentElement;
+            if (!stickySidebar) return;
+            if (document.getElementById(this.toolsWrapId)) {
+                this.syncEnabledState();
+                return;
+            }
 
             this.ensureUiStyles();
             const L = getLocale();
-            const btn = document.createElement('button');
-            btn.id = this.navBtnId;
-            btn.type = 'button';
-            btn.title = L.navTitle;
-            btn.setAttribute('aria-label', L.navTitle);
-            btn.innerHTML = `
+
+            const wrap = document.createElement('div');
+            wrap.id = this.toolsWrapId;
+
+            const collapseBtn = document.createElement('button');
+            collapseBtn.id = this.railToggleId;
+            collapseBtn.type = 'button';
+            collapseBtn.className = 'px-tool-btn';
+            collapseBtn.innerHTML = `
                 <span class="px-nav-pill">
                     <span class="px-nav-icon">
-                        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="2.5" y="3" width="19" height="18" rx="3.2"/>
-                            <line x1="9" y1="3" x2="9" y2="21"/>
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2.5" y="3.5" width="19" height="17" rx="3"/>
+                            <line x1="9" y1="3.5" x2="9" y2="20.5"/>
+                        </svg>
+                    </span>
+                    <span class="px-nav-label">${L.railCollapseLabel}</span>
+                </span>
+            `;
+            collapseBtn.onclick = (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                Store.state.compactLeftRail = !Store.state.compactLeftRail;
+                Store.save();
+                LayoutEngine.apply();
+                this.syncEnabledState();
+            };
+
+            const settingsBtn = document.createElement('button');
+            settingsBtn.id = this.navBtnId;
+            settingsBtn.type = 'button';
+            settingsBtn.className = 'px-tool-btn';
+            settingsBtn.title = L.navTitle;
+            settingsBtn.setAttribute('aria-label', L.navTitle);
+            settingsBtn.innerHTML = `
+                <span class="px-nav-pill">
+                    <span class="px-nav-icon">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="3" y1="7" x2="6.4" y2="7"/>
+                            <circle cx="9.5" cy="7" r="3.1"/>
+                            <line x1="12.6" y1="7" x2="21" y2="7"/>
+                            <line x1="3" y1="17" x2="11.4" y2="17"/>
+                            <circle cx="14.5" cy="17" r="3.1"/>
+                            <line x1="17.6" y1="17" x2="21" y2="17"/>
                         </svg>
                     </span>
                     <span class="px-nav-label">${L.navLabel}</span>
                 </span>
             `;
-            btn.onclick = () => this.togglePanel();
-            nav.appendChild(btn);
+            settingsBtn.onclick = () => this.togglePanel();
+
+            wrap.append(collapseBtn, settingsBtn);
+
+            // 挂载到左下角账号按钮容器正上方（紧贴底部，与上方导航区自然留白分层）
+            const accountContainer = stickySidebar.children.length >= 3
+                ? stickySidebar.lastElementChild
+                : null;
+            if (accountContainer) {
+                stickySidebar.insertBefore(wrap, accountContainer);
+            } else {
+                stickySidebar.appendChild(wrap);
+            }
+            this.syncEnabledState();
+        },
+
+        closePanel() {
+            if (typeof this.activeClose === 'function') {
+                this.activeClose();
+                return;
+            }
+            document.getElementById(this.panelId)?.remove();
         },
 
         togglePanel() {
-            const existing = document.getElementById(this.panelId);
-            if (existing) {
-                existing.remove();
+            if (document.getElementById(this.panelId)) {
+                this.closePanel();
                 return;
             }
             this.openPanel();
@@ -548,78 +971,94 @@
         openPanel() {
             if (!document.body || document.getElementById(this.panelId)) return;
             this.ensureUiStyles();
-            const t = this.getTheme();
             const L = getLocale();
             const s = Store.state;
 
-            const makeToggleRow = (key, label, borderBottom = true) => `
-                <label class="px-row" style="background:${t.surface};${borderBottom ? `border-bottom:1px solid ${t.border};` : ''}">
-                    <span>${label}</span>
+            const makeToggleRow = (key, label) => `
+                <label class="px-row">
+                    <span class="px-row-label">${label}</span>
                     <span class="px-switch">
                         <input type="checkbox" data-key="${key}" ${s[key] ? 'checked' : ''}>
-                        <span class="px-slider" style="background:${t.trackOff};"></span>
+                        <span class="px-slider"></span>
                     </span>
                 </label>
             `;
 
-            const navGridHtml = LEFT_NAV_ITEMS.map((item) => `
-                <label class="px-row" style="background:${t.surface};">
-                    <span>${L.nav[item.key]}</span>
-                    <span class="px-switch">
-                        <input type="checkbox" data-key="${item.key}" ${s[item.key] ? 'checked' : ''}>
-                        <span class="px-slider" style="background:${t.trackOff};"></span>
-                    </span>
-                </label>
+            const chipItems = [
+                ...LEFT_NAV_ITEMS.map((item) => ({ key: item.key, label: L.nav[item.key] })),
+                { key: 'hideLeftPostBtn', label: L.hideLeftPostBtn }
+            ];
+            const countHidden = () => chipItems.filter((item) => s[item.key]).length;
+            const chipsHtml = chipItems.map((item) => `
+                <button type="button" class="px-chip" data-chip-key="${item.key}" data-hidden="${Boolean(s[item.key])}">
+                    <svg class="px-icon-shown" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="2 6.1 4.7 8.8 10.2 3.1"/>
+                    </svg>
+                    <svg class="px-icon-hidden" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="3" y1="3" x2="9" y2="9"/>
+                        <line x1="9" y1="3" x2="3" y2="9"/>
+                    </svg>
+                    <span class="px-chip-text">${item.label}</span>
+                </button>
             `).join('');
 
             const modal = document.createElement('div');
             modal.id = this.panelId;
+            this.applyModalTheme(modal);
+
             modal.innerHTML = `
-                <div class="px-card" style="background:${t.bg};color:${t.text};border:1px solid ${t.border};">
-                    <div class="px-header" style="border-bottom:1px solid ${t.border};">
-                        <div style="display:flex;align-items:baseline;gap:8px;">
-                            <span style="font-size:16px;font-weight:700;">${L.panelTitle}</span>
-                            <span style="font-size:12px;color:${t.muted};">${L.liveTag}</span>
+                <div class="px-card">
+                    <div class="px-header">
+                        <div class="px-title-group">
+                            <span class="px-title">${L.panelTitle}</span>
+                            <span id="px-status-tag" class="px-status">${s.enabled ? '' : L.pausedTag}</span>
                         </div>
-                        <button id="px-close-btn" type="button" aria-label="${L.closeAria}" style="background:none;border:none;color:${t.muted};font-size:20px;cursor:pointer;line-height:1;padding:4px;">&times;</button>
+                        <label class="px-switch" title="${L.masterToggleAria}" aria-label="${L.masterToggleAria}">
+                            <input id="px-master-toggle" type="checkbox" ${s.enabled ? 'checked' : ''}>
+                            <span class="px-slider"></span>
+                        </label>
                     </div>
 
-                    <div class="px-body">
-                        <div>
-                            <div class="px-section-title" style="color:${t.muted};">${L.secCanvas}</div>
-                            <div class="px-group" style="border:1px solid ${t.border};">
-                                <div class="px-range-wrap" style="background:${t.surface};border-bottom:1px solid ${t.border};">
-                                    <div class="px-range-head">
-                                        <span>${L.contentWidth}</span>
-                                        <span id="px-width-val" style="font-weight:700;color:#1d9bf0;font-variant-numeric:tabular-nums;">${s.mainWidth} px</span>
-                                    </div>
+                    <div class="px-body" ${s.enabled ? '' : 'data-disabled="true"'}>
+                        <div class="px-section">
+                            <div class="px-sec-head">
+                                <span class="px-sec-title">${L.secCanvas}</span>
+                            </div>
+
+                            <div class="px-slider-block">
+                                <div class="px-slider-top">
+                                    <span class="px-row-label">${L.contentWidth}</span>
+                                    <span id="px-width-val" class="px-width-val">${s.mainWidth} px</span>
+                                </div>
+                                <div class="px-range-shell">
+                                    <div id="px-width-track" class="px-range-track" aria-hidden="true"></div>
                                     <input id="px-width-range" class="px-range" type="range" min="600" max="1200" step="20" value="${s.mainWidth}">
                                 </div>
-                                ${makeToggleRow('hideRightColumn', L.hideRightColumn, true)}
-                                ${makeToggleRow('hideFloatGrok', L.hideFloatGrok, true)}
-                                ${makeToggleRow('hideFloatChat', L.hideFloatChat, false)}
+                                <div class="px-range-ticks">
+                                    <span data-snap="600">600</span>
+                                    <span data-snap="800">800</span>
+                                    <span data-snap="1000">1000</span>
+                                    <span data-snap="1200">1200</span>
+                                </div>
                             </div>
+
+                            ${makeToggleRow('hideRightColumn', L.hideRightColumn)}
+                            ${makeToggleRow('hideFloatGrok', L.hideFloatGrok)}
+                            ${makeToggleRow('hideFloatChat', L.hideFloatChat)}
                         </div>
 
-                        <div>
-                            <div class="px-section-title" style="color:${t.muted};">${L.secLeftRail}</div>
-                            <div class="px-group" style="border:1px solid ${t.border};">
-                                ${makeToggleRow('compactLeftRail', L.compactLeftRail, true)}
-                                ${makeToggleRow('hideLeftPostBtn', L.hideLeftPostBtn, false)}
+                        <div class="px-section">
+                            <div class="px-sec-head">
+                                <span class="px-sec-title">${L.secLeftNav}</span>
+                                <span id="px-nav-count" class="px-sec-meta">${L.hiddenCount(countHidden())}</span>
                             </div>
-                        </div>
-
-                        <div>
-                            <div class="px-section-title" style="color:${t.muted};">${L.secLeftNav}</div>
-                            <div class="px-group px-grid-nav" style="border:1px solid ${t.border};background:${t.border};">
-                                ${navGridHtml}
-                            </div>
+                            <div id="px-chips-wrap" class="px-chips">${chipsHtml}</div>
                         </div>
                     </div>
 
-                    <div class="px-footer" style="border-top:1px solid ${t.border};">
-                        <button id="px-reset-btn" class="px-btn" type="button" style="background:transparent;color:${t.muted};padding-left:6px;">${L.reset}</button>
-                        <button id="px-done-btn" class="px-btn" type="button" style="background:#1d9bf0;color:#ffffff;">${L.done}</button>
+                    <div class="px-footer">
+                        <button id="px-reset-btn" class="px-btn-ghost" type="button">${L.reset}</button>
+                        <button id="px-done-btn" class="px-btn-primary" type="button">${L.done}</button>
                     </div>
                 </div>
             `;
@@ -628,8 +1067,10 @@
 
             const close = () => {
                 document.removeEventListener('keydown', onKeyDown);
+                if (this.activeClose === close) this.activeClose = null;
                 modal.remove();
             };
+            this.activeClose = close;
             const onKeyDown = (e) => {
                 if (e.key === 'Escape') close();
             };
@@ -637,8 +1078,14 @@
             modal.addEventListener('click', (e) => {
                 if (e.target === modal) close();
             });
-            modal.querySelector('#px-close-btn').onclick = close;
             modal.querySelector('#px-done-btn').onclick = close;
+
+            modal.querySelector('#px-master-toggle').addEventListener('change', (e) => {
+                Store.state.enabled = e.target.checked;
+                Store.save();
+                LayoutEngine.apply();
+                UI.syncEnabledState();
+            });
 
             modal.querySelectorAll('input[data-key]').forEach((input) => {
                 input.addEventListener('change', () => {
@@ -648,21 +1095,54 @@
                 });
             });
 
+            const navCountEl = modal.querySelector('#px-nav-count');
+            modal.querySelector('#px-chips-wrap').addEventListener('click', (e) => {
+                const btn = e.target.closest('.px-chip[data-chip-key]');
+                if (!btn) return;
+                const key = btn.dataset.chipKey;
+                const next = !Store.state[key];
+                Store.state[key] = next;
+                btn.dataset.hidden = String(next);
+                navCountEl.textContent = L.hiddenCount(countHidden());
+                Store.save();
+                LayoutEngine.apply();
+            });
+
             const rangeEl = modal.querySelector('#px-width-range');
+            const trackEl = modal.querySelector('#px-width-track');
             const valEl = modal.querySelector('#px-width-val');
+            const paintRange = () => {
+                const v = parseInt(rangeEl.value, 10);
+                const pct = ((v - 600) / 600) * 100;
+                trackEl.style.background = `linear-gradient(to right, var(--px-accent) 0%, var(--px-accent) ${pct}%, var(--px-range-track) ${pct}%, var(--px-range-track) 100%)`;
+            };
+            paintRange();
             rangeEl.addEventListener('input', () => {
                 const v = parseInt(rangeEl.value, 10);
                 valEl.textContent = `${v} px`;
+                paintRange();
                 Store.state.mainWidth = v;
                 LayoutEngine.apply();
             });
             rangeEl.addEventListener('change', () => {
                 Store.save();
             });
+            modal.querySelectorAll('[data-snap]').forEach((snapEl) => {
+                snapEl.addEventListener('click', () => {
+                    const v = parseInt(snapEl.dataset.snap, 10);
+                    rangeEl.value = String(v);
+                    valEl.textContent = `${v} px`;
+                    paintRange();
+                    Store.state.mainWidth = v;
+                    Store.save();
+                    LayoutEngine.apply();
+                });
+            });
 
             modal.querySelector('#px-reset-btn').onclick = () => {
                 Store.reset();
                 LayoutEngine.apply();
+                UI.syncEnabledState();
                 close();
                 this.openPanel();
             };
@@ -677,7 +1157,7 @@
 
         ensureAlive() {
             LayoutEngine.apply();
-            UI.mountNavButton();
+            UI.mountBottomTools();
         },
 
         startDom() {
@@ -689,12 +1169,20 @@
             this.started = true;
             this.ensureAlive();
 
+            let mountRaf = 0;
             const observer = new MutationObserver(() => {
-                if (!document.getElementById(UI.navBtnId)) {
-                    UI.mountNavButton();
-                }
+                if (document.getElementById(UI.toolsWrapId) || mountRaf) return;
+                mountRaf = requestAnimationFrame(() => {
+                    mountRaf = 0;
+                    if (!document.getElementById(UI.toolsWrapId)) {
+                        UI.mountBottomTools();
+                    }
+                });
             });
             observer.observe(document.body, { childList: true, subtree: true });
+
+            const themeObserver = new MutationObserver(() => UI.syncTheme());
+            themeObserver.observe(document.body, { attributes: true, attributeFilter: ['style', 'class'] });
 
             document.addEventListener('keydown', (e) => {
                 if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'x') {
