@@ -3,7 +3,7 @@
 // @name:zh-CN   PureX - 新版 X/Twitter 纯净宽屏与侧边栏定制
 // @name:zh-TW   PureX - 新版 X/Twitter 純淨寬螢幕與側邊欄客製化
 // @namespace    https://github.com/kabuda2077/pure-x
-// @version      0.2.0
+// @version      0.2.1
 // @description  Lightweight pure-CSS layout enhancer for the new X (2026 Tailwind/Grid UI). Hide right sidebar, collapse left rail in one click, customize nav items & floating buttons, pause/resume anytime, and widen timeline smoothly.
 // @description:zh-CN 专为新版 X（2026 新架构）打造的轻量纯净宽屏脚本：隐藏右侧栏、一键折叠左侧栏、定制导航项与悬浮球、一键暂停恢复，基于原生 CSS 变量无损加宽内容区，实时生效免刷新。
 // @description:zh-TW 專為新版 X（2026 新架構）打造的輕量純淨寬螢幕腳本：隱藏右側欄、一鍵收合左側欄、客製化導覽項與懸浮球、一鍵暫停恢復，基於原生 CSS 變數無損加寬內容區，即時生效免重整。
@@ -221,11 +221,13 @@
                 `);
             }
 
-            // 2. 左侧栏收起为紧凑图标模式（复用 X 原生 --x-sidebar-open 带 200ms 平滑过渡）
+            // 2. 左侧栏收起为紧凑图标模式（统一覆盖 --x-sidebar-open 与 --x-sidebar-expanded，兼顾 Chrome 与 Firefox/Zen）
             if (s.compactLeftRail) {
                 rules.push(`
-                    div:has(> div > a[aria-label="X"]) {
+                    div:has(> div > a[aria-label="X"]),
+                    div:has(> #purex-bottom-tools) {
                         --x-sidebar-open: 0 !important;
+                        --x-sidebar-expanded: 0 !important;
                     }
                 `);
             }
@@ -379,6 +381,9 @@
             const style = document.createElement('style');
             style.id = this.uiStyleId;
             style.textContent = `
+                div:has(> #${this.toolsWrapId}) {
+                    transition-property: --x-sidebar-expanded, --x-sidebar-open !important;
+                }
                 #${this.toolsWrapId} {
                     display: flex;
                     flex-direction: column;
@@ -390,7 +395,7 @@
                 .px-tool-btn {
                     display: flex;
                     align-items: center;
-                    height: 40px;
+                    height: 44px;
                     width: calc(48px + (100% - 48px) * var(--x-sidebar-expanded, 1));
                     padding: 0;
                     border: none;
@@ -414,7 +419,7 @@
                     width: fit-content;
                     max-width: 100%;
                     min-width: 0;
-                    padding: 6px 10px;
+                    padding: 8px 10px;
                     border-radius: 9999px;
                     transition: background-color 0.1s ease;
                     box-sizing: border-box;
@@ -436,7 +441,7 @@
                     padding-inline-end: calc(12px * var(--x-sidebar-expanded, 1));
                     max-width: calc(200px * var(--x-sidebar-expanded, 1));
                     opacity: var(--x-sidebar-expanded, 1);
-                    font-size: 15px;
+                    font-size: 16px;
                     font-weight: 500;
                     line-height: 20px;
                     overflow: hidden;
@@ -469,7 +474,7 @@
                     align-items: center;
                     justify-content: center;
                     padding: 16px;
-                    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+                    font-family: inherit;
                     -webkit-font-smoothing: antialiased;
                 }
                 #${this.panelId}, #${this.panelId} * {
@@ -898,7 +903,7 @@
             collapseBtn.innerHTML = `
                 <span class="px-nav-pill">
                     <span class="px-nav-icon">
-                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round">
                             <rect x="2.5" y="3.5" width="19" height="17" rx="3"/>
                             <line x1="9" y1="3.5" x2="9" y2="20.5"/>
                         </svg>
@@ -924,7 +929,7 @@
             settingsBtn.innerHTML = `
                 <span class="px-nav-pill">
                     <span class="px-nav-icon">
-                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round">
                             <line x1="3" y1="7" x2="6.4" y2="7"/>
                             <circle cx="9.5" cy="7" r="3.1"/>
                             <line x1="12.6" y1="7" x2="21" y2="7"/>
