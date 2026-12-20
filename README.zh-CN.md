@@ -4,10 +4,10 @@
 
 适配 2026 新版 X 的轻量布局脚本。目前专注于页面排版与侧栏整理，保持轻量化实现。
 
-在页面加载初期直接注入 CSS，无闪烁、无额外性能开销；配置仅保存在本地，不发起网络请求，MIT 开源。
+在页面加载初期直接注入 CSS，无闪烁、无额外性能开销；配置仅保存在本地，不发起网络请求，GPL-3.0 开源。
 
 [![Greasy Fork 安装](https://img.shields.io/badge/Greasy%20Fork-Install%20PureX-670000?style=for-the-badge)](https://greasyfork.org/zh-CN/scripts/611177-purex-clean-widescreen-sidebar-customizer-for-new-x-twitter)
-[![License: MIT](https://img.shields.io/badge/License-MIT-0f1419?style=for-the-badge)](https://github.com/kabuda2077/pure-x/blob/main/LICENSE)
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-0f1419?style=for-the-badge)](https://github.com/kabuda2077/pure-x/blob/main/LICENSE)
 
 ---
 

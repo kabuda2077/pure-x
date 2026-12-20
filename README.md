@@ -4,10 +4,10 @@
 
 A lightweight layout userscript for the 2026 X web UI. Currently focused on reading width and sidebar organization, keeping the implementation minimal.
 
-CSS is injected at `document-start` to avoid layout flicker and runtime overhead. Settings are stored locally in your userscript manager with no network requests. MIT licensed.
+CSS is injected at `document-start` to avoid layout flicker and runtime overhead. Settings are stored locally in your userscript manager with no network requests. GPL-3.0 licensed.
 
 [![Install on Greasy Fork](https://img.shields.io/badge/Greasy%20Fork-Install%20PureX-670000?style=for-the-badge)](https://greasyfork.org/en/scripts/611177-purex-clean-widescreen-sidebar-customizer-for-new-x-twitter)
-[![License: MIT](https://img.shields.io/badge/License-MIT-0f1419?style=for-the-badge)](https://github.com/kabuda2077/pure-x/blob/main/LICENSE)
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-0f1419?style=for-the-badge)](https://github.com/kabuda2077/pure-x/blob/main/LICENSE)
 
 ---
 
