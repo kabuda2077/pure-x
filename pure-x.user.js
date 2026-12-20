@@ -3,7 +3,7 @@
 // @name:zh-CN   PureX - 新版 X/Twitter 纯净宽屏与侧边栏定制
 // @name:zh-TW   PureX - 新版 X/Twitter 純淨寬螢幕與側邊欄客製化
 // @namespace    https://github.com/kabuda2077/pure-x
-// @version      0.2.3
+// @version      0.2.4
 // @description  Lightweight pure-CSS layout enhancer for the new X (2026 Tailwind/Grid UI). Hide right sidebar, collapse left rail in one click, customize nav items & floating buttons, pause/resume anytime, and widen timeline smoothly.
 // @description:zh-CN 专为新版 X（2026 新架构）打造的轻量纯净宽屏脚本：隐藏右侧栏、一键折叠左侧栏、定制导航项与悬浮球、一键暂停恢复，基于原生 CSS 变量无损加宽内容区，实时生效免刷新。
 // @description:zh-TW 專為新版 X（2026 新架構）打造的輕量純淨寬螢幕腳本：隱藏右側欄、一鍵收合左側欄、客製化導覽項與懸浮球、一鍵暫停恢復，基於原生 CSS 變數無損加寬內容區，即時生效免重整。
@@ -20,14 +20,10 @@
 // @grant        GM_getValue
 // @grant        GM_setValue
 // @grant        GM_registerMenuCommand
-// @grant        unsafeWindow
 // ==/UserScript==
 
 (function () {
     'use strict';
-    /* global unsafeWindow */
-
-    const pageWindow = typeof unsafeWindow !== 'undefined' ? unsafeWindow : window;
 
     // =========================================================================
     // 国际化（自动跟随 X 页面语言或浏览器语言）
@@ -1218,16 +1214,6 @@
                 if (!document.hidden) this.ensureAlive();
             });
             window.addEventListener('popstate', () => setTimeout(() => this.ensureAlive(), 120));
-
-            const origPushState = pageWindow.history?.pushState;
-            if (typeof origPushState === 'function' && !pageWindow.__purexHistoryHooked) {
-                pageWindow.__purexHistoryHooked = true;
-                pageWindow.history.pushState = function (...args) {
-                    const ret = origPushState.apply(this, args);
-                    setTimeout(() => Bootstrap.ensureAlive(), 120);
-                    return ret;
-                };
-            }
         },
 
         init() {
