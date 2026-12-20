@@ -3,7 +3,7 @@
 // @name:zh-CN   PureX - 新版 X/Twitter 纯净宽屏与侧边栏定制
 // @name:zh-TW   PureX - 新版 X/Twitter 純淨寬螢幕與側邊欄客製化
 // @namespace    https://github.com/kabuda2077/pure-x
-// @version      0.2.2
+// @version      0.2.3
 // @description  Lightweight pure-CSS layout enhancer for the new X (2026 Tailwind/Grid UI). Hide right sidebar, collapse left rail in one click, customize nav items & floating buttons, pause/resume anytime, and widen timeline smoothly.
 // @description:zh-CN 专为新版 X（2026 新架构）打造的轻量纯净宽屏脚本：隐藏右侧栏、一键折叠左侧栏、定制导航项与悬浮球、一键暂停恢复，基于原生 CSS 变量无损加宽内容区，实时生效免刷新。
 // @description:zh-TW 專為新版 X（2026 新架構）打造的輕量純淨寬螢幕腳本：隱藏右側欄、一鍵收合左側欄、客製化導覽項與懸浮球、一鍵暫停恢復，基於原生 CSS 變數無損加寬內容區，即時生效免重整。
@@ -185,6 +185,17 @@
     const LayoutEngine = {
         styleId: 'purex-layout-style',
         styleEl: null,
+        suppressRailTransition: true,
+
+        unlockRailTransition(syncReflow = false) {
+            if (!this.suppressRailTransition) return;
+            this.suppressRailTransition = false;
+            this.apply();
+            if (syncReflow) {
+                const sb = document.querySelector('div:has(> div > a[aria-label="X"])');
+                if (sb) void sb.offsetWidth;
+            }
+        },
 
         buildCss() {
             const s = Store.state;
@@ -228,6 +239,7 @@
                     div:has(> #purex-bottom-tools) {
                         --x-sidebar-open: 0 !important;
                         --x-sidebar-expanded: 0 !important;
+                        ${this.suppressRailTransition ? 'transition: none !important;' : ''}
                     }
                 `);
             }
@@ -914,6 +926,7 @@
             collapseBtn.onclick = (e) => {
                 e.preventDefault();
                 e.stopPropagation();
+                LayoutEngine.unlockRailTransition(true);
                 Store.state.compactLeftRail = !Store.state.compactLeftRail;
                 Store.save();
                 LayoutEngine.apply();
@@ -1086,6 +1099,7 @@
             modal.querySelector('#px-done-btn').onclick = close;
 
             modal.querySelector('#px-master-toggle').addEventListener('change', (e) => {
+                LayoutEngine.unlockRailTransition(true);
                 Store.state.enabled = e.target.checked;
                 Store.save();
                 LayoutEngine.apply();
@@ -1145,6 +1159,7 @@
             });
 
             modal.querySelector('#px-reset-btn').onclick = () => {
+                LayoutEngine.unlockRailTransition(true);
                 Store.reset();
                 LayoutEngine.apply();
                 UI.syncEnabledState();
@@ -1218,6 +1233,17 @@
         init() {
             Store.load();
             LayoutEngine.apply();
+            const scheduleUnlock = () => {
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => LayoutEngine.unlockRailTransition());
+                });
+            };
+            if (document.readyState === 'complete') {
+                scheduleUnlock();
+            } else {
+                window.addEventListener('load', scheduleUnlock, { once: true });
+                setTimeout(() => LayoutEngine.unlockRailTransition(), 2500);
+            }
             if (typeof GM_registerMenuCommand === 'function') {
                 GM_registerMenuCommand(getLocale().menuCmd, () => UI.togglePanel());
             }
